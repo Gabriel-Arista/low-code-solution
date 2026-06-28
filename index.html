@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UCEDID – Sistema de Constancia para Crédito Académico Extracurricular</title>
+  <meta name="description" content="Portal de autoservicio para la obtención de constancias de crédito académico extracurricular de la UCEDID." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pdf-styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOP NAV
+  ═══════════════════════════════════════════════════════════ -->
+  <header class="top-nav">
+    <div class="nav-brand">
+      <div class="brand-logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="8" fill="url(#lg1)"/>
+          <path d="M7 14 L11 18 L21 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#711610"/>
+              <stop offset="1" stop-color="#9b1c16"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">UCEDID</span>
+        <span class="brand-sub">Constancias Extracurriculares</span>
+      </div>
+    </div>
+
+    <div class="role-switcher">
+      <span class="role-label">Vista activa:</span>
+      <div class="toggle-group" role="group">
+        <button id="btn-student" class="toggle-btn active" onclick="switchRole('student')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Estudiante
+        </button>
+        <button id="btn-admin" class="toggle-btn" onclick="switchRole('admin')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Coordinador/a
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       STUDENT VIEW
+  ═══════════════════════════════════════════════════════════ -->
+  <main id="view-student" class="view active">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <button class="nav-item active" id="nav-dashboard" onclick="showStudentTab('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Inicio
+        </button>
+        <button class="nav-item" id="nav-tramite" onclick="showStudentTab('tramite')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Solicitar Constancia
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-help">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Soporte técnico
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <section class="main-content">
+
+      <!-- ── STUDENT DASHBOARD TAB ── -->
+      <div id="tab-dashboard" class="tab-content active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Mi Dashboard</h1>
+            <p class="page-sub">Ciclo Académico 2025-II</p>
+          </div>
+          <!-- Selector de alumno -->
+          <div class="student-selector-wrap">
+            <label class="selector-label" for="studentSelect">Alumno simulado:</label>
+            <select id="studentSelect" class="student-select" onchange="loadStudent()">
+              <option value="A">Alumno A – 45h · Encuesta pendiente · Regular</option>
+              <option value="B">Alumno B – 42h · Encuesta OK · Regular</option>
+              <option value="C">Alumno C – 15h · Encuesta OK · Regular</option>
+              <option value="D">Alumno D – 50h · Encuesta OK · Inactivo</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Student profile card -->
+        <div class="profile-card">
+          <div class="profile-avatar" id="profileAvatar">A</div>
+          <div class="profile-info">
+            <h2 id="profileName" class="profile-name">Ana García Flores</h2>
+            <div class="profile-meta">
+              <span class="meta-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 2v4M16 2v4M2 10h20"/></svg>
+                Cód: <strong id="profileCode">U202301045</strong>
+              </span>
+              <span class="meta-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>
+                <strong id="profileCareer">Ingeniería de Sistemas</strong>
+              </span>
+              <span id="profileStatusChip" class="status-chip status-regular">Regular</span>
+            </div>
+          </div>
+          <div class="profile-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            Verificado
+          </div>
+        </div>
+
+        <!-- Hours card -->
+        <div class="hours-section">
+          <div class="hours-card">
+            <div class="hours-header">
+              <div>
+                <h3 class="hours-title">Saldo de Horas Extracurriculares</h3>
+                <p class="hours-sub">Acumuladas en talleres registrados</p>
+              </div>
+              <div class="hours-badge" id="hoursBadge">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span id="hoursCount">45</span> h
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+              </div>
+              <div class="progress-labels">
+                <span>0h</span>
+                <span id="progressGoalLabel">Meta: 40h</span>
+                <span>60h</span>
+              </div>
+            </div>
+            <div class="hours-indicators">
+              <div class="indicator">
+                <span class="ind-dot dot-blue"></span>
+                <span>Horas acumuladas: <strong id="indHours">45</strong>h</span>
+              </div>
+              <div class="indicator">
+                <span class="ind-dot dot-green"></span>
+                <span>Mínimo requerido: <strong>40</strong>h</span>
+              </div>
+              <div class="indicator">
+                <span class="ind-dot dot-guinda"></span>
+                <span id="indSurvey">Encuesta: <strong>Pendiente</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick status card -->
+          <div class="quick-card">
+            <h3 class="qcard-title">Estado de Requisitos</h3>
+            <ul class="req-list" id="reqList">
+              <li class="req-item" id="req-hours">
+                <div class="req-icon req-pending" id="reqHoursIcon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div>
+                  <p class="req-name">Horas mínimas (≥ 40h)</p>
+                  <p class="req-detail" id="reqHoursDetail">45 horas acumuladas</p>
+                </div>
+              </li>
+              <li class="req-item" id="req-survey">
+                <div class="req-icon req-pending" id="reqSurveyIcon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div>
+                  <p class="req-name">Encuesta de satisfacción</p>
+                  <p class="req-detail" id="reqSurveyDetail">Pendiente de completar</p>
+                </div>
+              </li>
+              <li class="req-item" id="req-status">
+                <div class="req-icon req-pending" id="reqStatusIcon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div>
+                  <p class="req-name">Estado académico</p>
+                  <p class="req-detail" id="reqStatusDetail">Regular</p>
+                </div>
+              </li>
+            </ul>
+            <button class="go-btn" onclick="showStudentTab('tramite')">
+              Ir a Solicitar Constancia
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /tab-dashboard -->
+
+      <!-- ── TRAMITE TAB ── -->
+      <div id="tab-tramite" class="tab-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Solicitar Constancia Digital</h1>
+            <p class="page-sub">Complete los pasos requeridos antes de generar su constancia</p>
+          </div>
+        </div>
+
+        <div class="tramite-grid">
+
+          <!-- Step 1: Survey -->
+          <div class="step-card" id="surveyCard">
+            <div class="step-number">01</div>
+            <h3 class="step-title">Encuesta Obligatoria de Satisfacción</h3>
+            <p class="step-desc">Esta encuesta es requerida para poder procesar su solicitud. Sus respuestas son anónimas y ayudan a mejorar la oferta de talleres.</p>
+
+            <div class="survey-form" id="surveyForm">
+              <div class="survey-q">
+                <p class="sq-label">1. ¿Los talleres cubrieron sus expectativas académicas?</p>
+                <div class="rating-group" id="rg1">
+                  <button class="rating-btn" onclick="rate('rg1',1)">1</button>
+                  <button class="rating-btn" onclick="rate('rg1',2)">2</button>
+                  <button class="rating-btn" onclick="rate('rg1',3)">3</button>
+                  <button class="rating-btn" onclick="rate('rg1',4)">4</button>
+                  <button class="rating-btn" onclick="rate('rg1',5)">5</button>
+                </div>
+              </div>
+              <div class="survey-q">
+                <p class="sq-label">2. ¿Recomendaría los talleres a otros estudiantes?</p>
+                <div class="rating-group" id="rg2">
+                  <button class="rating-btn" onclick="rate('rg2',1)">1</button>
+                  <button class="rating-btn" onclick="rate('rg2',2)">2</button>
+                  <button class="rating-btn" onclick="rate('rg2',3)">3</button>
+                  <button class="rating-btn" onclick="rate('rg2',4)">4</button>
+                  <button class="rating-btn" onclick="rate('rg2',5)">5</button>
+                </div>
+              </div>
+              <div class="survey-q">
+                <p class="sq-label">3. ¿Cómo califica la organización de las actividades?</p>
+                <div class="rating-group" id="rg3">
+                  <button class="rating-btn" onclick="rate('rg3',1)">1</button>
+                  <button class="rating-btn" onclick="rate('rg3',2)">2</button>
+                  <button class="rating-btn" onclick="rate('rg3',3)">3</button>
+                  <button class="rating-btn" onclick="rate('rg3',4)">4</button>
+                  <button class="rating-btn" onclick="rate('rg3',5)">5</button>
+                </div>
+              </div>
+              <div class="survey-q">
+                <p class="sq-label">4. Comentarios adicionales (opcional)</p>
+                <textarea class="survey-textarea" placeholder="Ingrese sus comentarios aquí..." rows="3"></textarea>
+              </div>
+
+              <div class="survey-actions">
+                <div class="survey-status" id="surveyStatus"></div>
+                <button class="submit-survey-btn" id="submitSurveyBtn" onclick="submitSurvey()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  Enviar Encuesta
+                </button>
+              </div>
+            </div>
+
+            <div class="survey-done" id="surveyDone" style="display:none">
+              <div class="done-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div>
+                <p class="done-title">Encuesta completada</p>
+                <p class="done-sub">Gracias por su respuesta. Puede proceder con la solicitud.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Request -->
+          <div class="step-card" id="requestCard">
+            <div class="step-number">02</div>
+            <h3 class="step-title">Solicitar Constancia Digital</h3>
+            <p class="step-desc">El motor de validación verificará automáticamente su expediente y aplicará las reglas del DMN para generar su constancia.</p>
+
+            <div class="request-info-box">
+              <div class="info-row">
+                <span class="info-label">Alumno</span>
+                <span class="info-value" id="reqInfoName">Ana García Flores</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Código</span>
+                <span class="info-value" id="reqInfoCode">U202301045</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Horas acumuladas</span>
+                <span class="info-value" id="reqInfoHours">45 horas</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Encuesta</span>
+                <span class="info-value" id="reqInfoSurvey">Pendiente</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Estado académico</span>
+                <span class="info-value" id="reqInfoStatus">Regular</span>
+              </div>
+            </div>
+
+            <button class="main-action-btn" id="requestBtn" onclick="requestCertificate()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              Solicitar Constancia Digital
+            </button>
+          </div>
+
+        </div><!-- /tramite-grid -->
+
+        <!-- Result panel -->
+        <div id="resultPanel" class="result-panel" style="display:none">
+        </div>
+
+      </div><!-- /tab-tramite -->
+
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       ADMIN VIEW
+  ═══════════════════════════════════════════════════════════ -->
+  <main id="view-admin" class="view" style="display:none">
+
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <button class="nav-item active" id="nav-kpi" onclick="showAdminTab('kpi')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          KPIs
+        </button>
+        <button class="nav-item" id="nav-expedientes" onclick="showAdminTab('expedientes')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Expedientes
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-help">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Panel Administrativo
+        </div>
+      </div>
+    </aside>
+
+    <section class="main-content">
+
+      <!-- ── KPI TAB ── -->
+      <div id="tab-kpi" class="tab-content active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Cuadro de Mando</h1>
+            <p class="page-sub">Métricas del proceso · Ciclo 2025-II</p>
+          </div>
+          <div class="admin-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Coordinadora UCEDID
+          </div>
+        </div>
+
+        <!-- KPI cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="kpi-data">
+              <p class="kpi-label">Estudiantes Matriculados</p>
+              <p class="kpi-value" id="kpiMatriculados">0</p>
+              <p class="kpi-trend trend-up">Ciclo 2025-II</p>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-purple">
+            <div class="kpi-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+            </div>
+            <div class="kpi-data">
+              <p class="kpi-label">Talleres Completados con Éxito</p>
+              <p class="kpi-value" id="kpiCompletados">0</p>
+              <p class="kpi-trend trend-up">78% del total matriculado</p>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-guinda">
+            <div class="kpi-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div class="kpi-data">
+              <p class="kpi-label">Constancias Emitidas</p>
+              <p class="kpi-value" id="kpiEmitidas">0</p>
+              <p class="kpi-trend trend-up">↑ Ciclo actual</p>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-amber">
+            <div class="kpi-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="kpi-data">
+              <p class="kpi-label">En Estado Observado</p>
+              <p class="kpi-value" id="kpiObservado">0</p>
+              <p class="kpi-trend trend-warn">Requieren revisión</p>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-red">
+            <div class="kpi-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </div>
+            <div class="kpi-data">
+              <p class="kpi-label">Solicitudes Rechazadas</p>
+              <p class="kpi-value" id="kpiRechazadas">0</p>
+              <p class="kpi-trend trend-down">Horas insuficientes</p>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-green">
+            <div class="kpi-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="kpi-data">
+              <p class="kpi-label">Tiempo Promedio de Entrega</p>
+              <p class="kpi-value">~3 min</p>
+              <p class="kpi-trend trend-up">
+                <span class="before-badge">Antes: 3 días</span> 
+                vs. 
+                <span class="after-badge">&lt; 5 min</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts row -->
+        <div class="charts-row">
+          <div class="chart-card">
+            <h3 class="chart-title">Distribución de Resultados</h3>
+            <div class="chart-wrap">
+              <canvas id="pieChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card chart-bar-card">
+            <h3 class="chart-title">Progreso de Estudiantes por Talleres</h3>
+            <div class="chart-wrap">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Process steps -->
+        <div class="process-card">
+          <h3 class="chart-title">Criterios de Evaluación y Reglas DMN</h3>
+          <div class="process-steps">
+            <div class="proc-step">
+              <div class="proc-icon proc-red">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 6 12 12 16 14"/><circle cx="12" cy="12" r="10"/></svg>
+              </div>
+              <p class="proc-label">1. Filtro de Horas</p>
+              <p class="proc-rule-desc">Regla 2: &lt; 40h ⇒ <strong>Rechazado</strong></p>
+            </div>
+            <div class="proc-arrow">→</div>
+            <div class="proc-step">
+              <div class="proc-icon proc-amber">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </div>
+              <p class="proc-label">2. Control de Encuesta</p>
+              <p class="proc-rule-desc">Regla 3: Pendiente ⇒ <strong>Retenido</strong></p>
+            </div>
+            <div class="proc-arrow">→</div>
+            <div class="proc-step">
+              <div class="proc-icon proc-purple">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </div>
+              <p class="proc-label">3. Estado Académico</p>
+              <p class="proc-rule-desc">Regla 4: Inactivo ⇒ <strong>Observado</strong></p>
+            </div>
+            <div class="proc-arrow">→</div>
+            <div class="proc-step">
+              <div class="proc-icon proc-green">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <p class="proc-label">4. Emisión de Constancia</p>
+              <p class="proc-rule-desc">Regla 1: Todo OK ⇒ <strong>Aprobado</strong></p>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tab-kpi -->
+
+      <!-- ── EXPEDIENTES TAB ── -->
+      <div id="tab-expedientes" class="tab-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Seguimiento de Expedientes</h1>
+            <p class="page-sub">Historial de solicitudes procesadas en este ciclo</p>
+          </div>
+          <div class="filter-wrap">
+            <label class="selector-label" for="filterStatus">Filtrar por estado:</label>
+            <select id="filterStatus" class="student-select" onchange="filterTable()">
+              <option value="all">Todos</option>
+              <option value="aprobado">Aprobado</option>
+              <option value="rechazado">Rechazado</option>
+              <option value="observado">Observado</option>
+              <option value="retenido">Retenido</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="exp-table" id="expedientesTable">
+            <thead>
+              <tr>
+                <th>Alumno</th>
+                <th>Código</th>
+                <th>Fecha/Hora</th>
+                <th>Horas</th>
+                <th>Encuesta</th>
+                <th>Est. Académico</th>
+                <th>Estado Trámite</th>
+                <th>Dictamen</th>
+              </tr>
+            </thead>
+            <tbody id="expedientesBody">
+              <tr class="empty-row">
+                <td colspan="8">
+                  <div class="empty-state">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <p>No hay expedientes registrados aún. Los procesos del estudiante aparecerán aquí.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div><!-- /tab-expedientes -->
+
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       SURVEY WARNING MODAL (TS-03 Corrective Adjustment)
+  ═══════════════════════════════════════════════════════════ -->
+  <div id="surveyWarningModal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <div class="result-icon ri-amber" style="margin: 0 auto 20px auto; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(217,119,6,.15); color: #fbbf24;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <h3 class="modal-title">Encuesta Pendiente</h3>
+      <p class="modal-sub" style="margin-bottom: 24px; line-height: 1.6; color: var(--text2);">
+        Para proceder con la solicitud de su constancia de créditos académicos, es obligatorio completar primero la <strong>Encuesta de Satisfacción (Paso 01)</strong>.
+      </p>
+      <button class="main-action-btn" onclick="closeSurveyWarningAndRedirect()" style="background: linear-gradient(135deg, var(--amber) 0%, #b45309 100%); box-shadow: 0 4px 14px rgba(217,119,6,.4);">
+        Ir a completar encuesta
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       PROCESSING MODAL
+  ═══════════════════════════════════════════════════════════ -->
+  <div id="processingModal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <div class="modal-spinner">
+        <div class="spinner-ring"></div>
+      </div>
+      <h3 class="modal-title">Procesando Solicitud</h3>
+      <p class="modal-sub" id="modalStep">Iniciando motor de validación DMN...</p>
+      <div class="modal-steps">
+        <div class="mstep" id="ms1">
+          <div class="mstep-dot active" id="ms1d"></div>
+          <span>Verificando expediente</span>
+        </div>
+        <div class="mstep" id="ms2">
+          <div class="mstep-dot" id="ms2d"></div>
+          <span>Aplicando reglas DMN</span>
+        </div>
+        <div class="mstep" id="ms3">
+          <div class="mstep-dot" id="ms3d"></div>
+          <span>Generando dictamen</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       PDF PREVIEW MODAL
+  ═══════════════════════════════════════════════════════════ -->
+  <div id="pdfModal" class="modal-overlay" style="display:none" onclick="closePdfModal(event)">
+    <div class="pdf-modal-box" onclick="event.stopPropagation()">
+      <div class="pdf-toolbar">
+        <span class="pdf-tb-title">Vista Previa – Constancia Digital</span>
+        <button class="pdf-close" onclick="closePdfModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="pdf-content" id="pdfContent">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
